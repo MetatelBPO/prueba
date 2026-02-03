@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Portal BI - Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+/* ===== GENERAL ===== */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ===== LOGIN ===== */
+#login {
+  background: white;
+  width: 350px;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  text-align: center;
+}
+
+#login img {
+  width: 120px;
+  margin-bottom: 20px;
+}
+
+#login h2 {
+  margin-bottom: 20px;
+  color: #b00000;
+}
+
+#login input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#login button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  background-color: #d81b1b;
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#login button:hover {
+  background-color: #ff2a2a;
+}
+
+/* ===== ERROR ===== */
+#error {
+  color: red;
+  font-size: 14px;
+  margin-top: 10px;
+  display: none;
+}
+
+/* ===== PORTAL ===== */
+#portal {
+  display: none;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 230px;
+  background: #b00000;
+  color: white;
+  padding-top: 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+}
+
+.sidebar h3 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.menu button {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  background: #d81b1b;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.menu button:hover {
+  background: #ff2a2a;
+}
+
+.main {
+  margin-left: 230px;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logoutBtn {
+  background: #b00000;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.report-container {
+  margin-top: 20px;
+  width: 100%;
+  height: calc(100vh - 100px);
+}
+
+.report-container iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login">
+  <!-- Logo (podés cambiar la ruta de la imagen) -->
+  <img src="https://portal-bpo-center.onrender.com/images/logo-bpo.png" alt="Logo Portal BI">
+  
+  <h2>Portal BI</h2>
+
+  <input type="text" id="usuario" placeholder="Usuario">
+  <input type="password" id="password" placeholder="Contraseña">
+  <button onclick="login()">Ingresar</button>
+
+  <div id="error">Usuario o contraseña incorrectos</div>
+</div>
+
+<!-- ===== PORTAL (DESPUÉS DEL LOGIN) ===== -->
+<div id="portal">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h3>Tableros</h3>
+    <div class="menu">
+      <button onclick="cargarReporte('visitas')">Efectividad de Visitas</button>
+      <button onclick="cargarReporte('pdv')">Adherencia de Precios</button>
+      <button onclick="cargarReporte('empleados')">Empleados</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="header">
+      <h2 id="titulo">Selecciona un tablero</h2>
+      <button class="logoutBtn" onclick="logout()">Cerrar sesión</button>
+    </div>
+
+    <div class="report-container" id="reportContainer"></div>
+  </div>
+
+</div>
+
+
+<script>
+
+// USUARIO y PASSWORD (ajustalos si querés)
+const CORRECT_USER = "admin";
+const CORRECT_PASS = "1234";
+
+function login() {
+  const user = document.getElementById("usuario").value.trim();
+  const pass = document.getElementById("password").value.trim();
+
+  if (user === CORRECT_USER && pass === CORRECT_PASS) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("portal").style.display = "block";
+  } else {
+    document.getElementById("error").style.display = "block";
+  }
+}
+
+function logout() {
+  document.getElementById("portal").style.display = "none";
+  document.getElementById("login").style.display = "block";
+  document.getElementById("reportContainer").innerHTML = "";
+}
+
+function cargarReporte(tipo) {
+  const reportes = {
+    visitas: {
+      titulo: "EFECTIVIDAD DE VISITAS",
+      url: "https://app.powerbi.com/reportEmbed?reportId=8a0ba07e-6e3b-4e32-8ea1-d28f165d166d&autoAuth=true"
+    },
+    pdv: {
+      titulo: "ADHERENCIA DE PRECIOS",
+      url: "https://app.powerbi.com/reportEmbed?reportId=5513df63-133c-46ec-9b95-ad9508e1211f&autoAuth=true"
+    },
+    empleados: {
+      titulo: "EMPLEADOS",
+      url: "https://app.powerbi.com/reportEmbed?reportId=8a0ba07e-6e3b-4e32-8ea1-d28f165d166d&autoAuth=true"
+    }
+  };
+
+  document.getElementById("titulo").innerText = reportes[tipo].titulo;
+  document.getElementById("reportContainer").innerHTML = `
+    <iframe src="${reportes[tipo].url}" allowfullscreen="true"></iframe>
+  `;
+}
+
+</script>
+
+</body>
+</html>
